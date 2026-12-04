@@ -2,10 +2,12 @@
  * Inicio.tsx
  * funcao principal: tela inicial do jogo, com o titulo e os botoes de
  * jogar, tutorial, quiz e glossario, e o botao de reiniciar o jogo.
+ * abrir /?final=1 mostra o final do jogo (atalho para a apresentacao).
  ******************************************************************************/
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { contarTotais } from "@/motor";
+import { Final } from "./Final";
 import { DecorCena, MiniTabela } from "./FundoQuimico";
 import { SoundToggle, TelaCheia } from "./comuns";
 import { TituloLab } from "./Titulo";
@@ -19,7 +21,8 @@ import { useProgresso } from "./store";
  * retorna: a tela com titulo, botoes e, para quem ja jogou, a mini tabela
  * com o progresso. se o progresso salvo estava estragado, mostra o aviso
  * no topo ate o jogador dispensar. o botao REINICIAR JOGO pede confirmacao
- * numa janela do proprio jogo antes de apagar tudo.
+ * numa janela do proprio jogo antes de apagar tudo. com ?final=1 na url,
+ * abre o final do jogo por cima da tela.
  ******************************************************************************/
 export function Inicio() {
   const { estado, carregado, avisoCorrompido, dispensarAviso, reiniciar } = useProgresso();
@@ -31,6 +34,20 @@ export function Inicio() {
   // quem ja fez o tutorial vai direto para o mapa
   const jaJogou = estado.tutorialConcluido;
   const jogar = () => void navegar({ to: jaJogou ? "/mapa" : "/tutorial" });
+
+  // atalho para a apresentacao do trabalho: abrir /?final=1 mostra o final do jogo
+  // direto, sem tutorial e sem a tabela completa (o /mapa?final=1 manda para o tutorial
+  // quem ainda nao fez, entao num navegador novo o final nao aparecia)
+  const [final, setFinal] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("final") === "1") setFinal(true);
+  }, []);
+  // ao fechar, tira o ?final=1 da url, para recarregar a pagina nao abrir o final de novo.
+  // nao marca o final como visto: quando o jogador completar a tabela, ele abre sozinho
+  const fecharFinal = () => {
+    setFinal(false);
+    void navegar({ to: "/", replace: true });
+  };
 
   // com a confirmacao aberta: foca CANCELAR (a opcao segura) e deixa o Esc fechar
   useEffect(() => {
@@ -184,6 +201,8 @@ export function Inicio() {
           </div>
         </div>
       )}
+
+      {final && <Final onFechar={fecharFinal} textoFechar="VOLTAR AO INÍCIO ▶" />}
     </main>
   );
 }

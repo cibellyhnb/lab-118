@@ -55,10 +55,17 @@ function Estouro({ x, y, cor }: { x: number; y: number; cor: string }) {
  * funcao: final do jogo, em fases: 1) a tabela acende elemento por
  * elemento, com notinhas subindo; 2) flash, confete, fogos e uma onda de
  * brilho; 3) o Zula agradece e mostra o que o jogador conquistou.
- * recebe: onFechar (volta para o mapa).
+ * recebe: onFechar (sai do final) e textoFechar (texto do botao de sair;
+ * por padrao volta para o mapa).
  * retorna: a cena em tela cheia.
  ******************************************************************************/
-export function Final({ onFechar }: { onFechar: () => void }) {
+export function Final({
+  onFechar,
+  textoFechar = "VOLTAR AO MAPA ▶",
+}: {
+  onFechar: () => void;
+  textoFechar?: string;
+}) {
   const { estado, tocar } = useProgresso();
   const tot = contarTotais(estado);
   const familias = FAMILIAS.filter((f) => progressoFamilia(estado, f.id).completa).length;
@@ -277,7 +284,7 @@ export function Final({ onFechar }: { onFechar: () => void }) {
                     VER DE NOVO
                   </button>
                   <button type="button" className="pixel-btn btn-gold" onClick={onFechar}>
-                    VOLTAR AO MAPA ▶
+                    {textoFechar}
                   </button>
                 </div>
               </div>
